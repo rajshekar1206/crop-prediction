@@ -333,35 +333,6 @@ export default function Settings() {
                     </div>
                   </div>
                 </div>
-                <div>
-                  <Label>OCR Language</Label>
-                  <div className="mt-2">
-                    <Select value={ocrLang} onValueChange={setOcrLang}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select OCR language" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="eng">English (eng)</SelectItem>
-                        <SelectItem value="spa">Spanish (spa)</SelectItem>
-                        <SelectItem value="fra">French (fra)</SelectItem>
-                        <SelectItem value="deu">German (deu)</SelectItem>
-                        <SelectItem value="hin">Hindi (hin)</SelectItem>
-                        <SelectItem value="ara">Arabic (ara)</SelectItem>
-                        <SelectItem value="ben">Bengali (ben)</SelectItem>
-                        <SelectItem value="tam">Tamil (tam)</SelectItem>
-                        <SelectItem value="tel">Telugu (tel)</SelectItem>
-                        <SelectItem value="jpn">Japanese (jpn)</SelectItem>
-                        <SelectItem value="kor">Korean (kor)</SelectItem>
-                        <SelectItem value="chi_sim">
-                          Chinese Simplified (chi_sim)
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Used by Image to Text.
-                    </p>
-                  </div>
-                </div>
               </div>
             </CardContent>
           </Card>
@@ -383,44 +354,6 @@ export default function Settings() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Permissions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-3">
-                <div className="rounded border p-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-medium">Camera</div>
-                      <div className="text-xs text-muted-foreground">
-                        Status: {camStatus}
-                      </div>
-                    </div>
-                    <Button variant="outline" size="sm" onClick={requestCamera}>
-                      Request
-                    </Button>
-                  </div>
-                </div>
-                <div className="rounded border p-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-medium">Microphone</div>
-                      <div className="text-xs text-muted-foreground">
-                        Status: {micStatus}
-                      </div>
-                    </div>
-                    <Button variant="outline" size="sm" onClick={requestMic}>
-                      Request
-                    </Button>
-                  </div>
-                </div>
-              </div>
-              <Button variant="ghost" size="sm" onClick={checkPermissions}>
-                Refresh status
-              </Button>
-            </CardContent>
-          </Card>
 
           <Card>
             <CardHeader>

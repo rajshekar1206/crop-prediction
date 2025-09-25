@@ -6,11 +6,7 @@ import { handleChat } from "./routes/chat";
 import { handleDetectLang } from "./routes/detect-lang";
 import { handleTranslate } from "./routes/translate";
 import { handleTTS } from "./routes/tts";
-import { handleImageToText } from "./routes/image-to-text";
-import multer from "multer";
-import { handleImageToTextUpload } from "./routes/image-to-text-upload";
-import { handleCaption } from "./routes/caption";
-import { handleSignProxy, signUpload } from "./routes/sign";
+import { getSoil, getWeather, getInsights } from "./routes/agri";
 
 export function createServer() {
   const app = express();
@@ -32,25 +28,14 @@ export function createServer() {
   app.post("/api/detect-lang", handleDetectLang);
   app.post("/api/translate", handleTranslate);
 
-  // Image Captioning (Image to Text)
-  // POST { imageBase64: dataUrl | base64, model?: string }
-  app.post("/api/image-to-text", handleImageToText);
-
-  // Multipart upload variant for best quality
-  const upload = multer({ storage: multer.memoryStorage() });
-  app.post(
-    "/api/image-to-text-upload",
-    upload.single("image"),
-    handleImageToTextUpload,
-  );
-  app.post("/api/caption", upload.single("image"), handleCaption);
-
-  // Sign server proxy
-  app.post("/api/sign", signUpload, handleSignProxy);
-
   // TTS proxy (GET or POST)
   app.get("/api/tts", handleTTS);
   app.post("/api/tts", handleTTS);
+
+  // Agriculture data endpoints
+  app.get("/api/agri/soil", getSoil);
+  app.get("/api/agri/weather", getWeather);
+  app.get("/api/agri/insights", getInsights);
 
   return app;
 }
