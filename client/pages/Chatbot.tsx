@@ -13,7 +13,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Send, Volume2, Languages, Menu, Home, Settings } from "lucide-react";
+import { Send, Volume2, Languages, Menu, Home, Settings, Image as ImageIcon } from "lucide-react";
 import { Layout } from "@/components/layout";
 
 interface Message {
@@ -47,6 +47,62 @@ export default function Chatbot() {
     description: string;
     context: string;
   }>(null);
+  const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [lastAnalysis, setLastAnalysis] = useState<any | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const analyzeImage = async (file: File) => {
+    setUploading(true);
+    try {
+      setPreviewUrl(URL.createObjectURL(file));
+      const form = new FormData();
+      form.append("image", file);
+      const res = await fetch("/api/analyze-image", { method: "POST", body: form });
+      if (!res.ok) {
+        const m: Message = {
+          id: (Date.now() + 7).toString(),
+          content: "Image analysis failed. Please try another image.",
+          isUser: false,
+          timestamp: new Date(),
+        };
+        setMessages((p) => [...p, m]);
+        setLastAnalysis(null);
+        return;
+      }
+      const data = await res.json();
+      const a = data?.analysis || {};
+      setLastAnalysis(a);
+      const lines = [
+        "Image analysis:",
+        `• pH: ${a.ph ?? "unknown"}`,
+        `• Moisture: ${a.moisture_percent != null ? `${a.moisture_percent}%` : "unknown"}`,
+        `• Nitrogen: ${a.nitrogen ?? "unknown"}`,
+        `• Phosphorus: ${a.phosphorus ?? "unknown"}`,
+        `• Potassium: ${a.potassium ?? "unknown"}`,
+        a.notes ? `• Notes: ${a.notes}` : "",
+      ].filter(Boolean).join("\n");
+      const m: Message = {
+        id: (Date.now() + 8).toString(),
+        content: lines,
+        isUser: false,
+        timestamp: new Date(),
+      };
+      setMessages((p) => [...p, m]);
+    } catch {
+      const m: Message = {
+        id: (Date.now() + 9).toString(),
+        content: "There was an error uploading the image.",
+        isUser: false,
+        timestamp: new Date(),
+      };
+      setMessages((p) => [...p, m]);
+      setLastAnalysis(null);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const readSetting = <T,>(key: string, fallback: T): T => {
     try {
@@ -104,7 +160,10 @@ export default function Chatbot() {
 
         if (lat != null && lon != null) {
           try {
-            const q = new URLSearchParams({ lat: String(lat), lon: String(lon) });
+            const q = new URLSearchParams({
+              lat: String(lat),
+              lon: String(lon),
+            });
             const ins = await fetch(`/api/agri/insights?${q.toString()}`);
             if (ins.ok) {
               const data = await ins.json();
@@ -421,7 +480,51 @@ export default function Chatbot() {
             </Sheet>
           </div>
 
-          <div className="p-4 border-b">
+          <div className="p-4 border-b space-y-3">
+            <div
+              className={`rounded-md border-2 border-dashed p-4 ${dragOver ? "border-primary bg-primary/5" : "border-muted"}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                const f = e.dataTransfer.files?.[0];
+                if (f) {
+                  const m: Message = {
+                    id: (Date.now() + 5).toString(),
+                    content: `Uploading image: ${f.name}`,
+                    isUser: true,
+                    timestamp: new Date(),
+                  };
+                  setMessages((p) => [...p, m]);
+                  analyzeImage(f);
+                }
+              }}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div className="text-sm text-muted-foreground">
+                  Drag & drop a plant/soil photo here, or click Analyze Image.
+                </div>
+                <div className="flex items-center gap-2">
+                  {previewUrl ? (
+                    <img src={previewUrl} alt="preview" className="h-10 w-10 rounded object-cover border" />
+                  ) : null}
+                  {lastAnalysis ? (
+                    <div className="text-xs grid grid-cols-3 gap-2">
+                      <span>pH: {lastAnalysis.ph ?? "?"}</span>
+                      <span>Moisture: {lastAnalysis.moisture_percent ?? "?"}%</span>
+                      <span>N: {lastAnalysis.nitrogen ?? "?"}</span>
+                      <span>P: {lastAnalysis.phosphorus ?? "?"}</span>
+                      <span>K: {lastAnalysis.potassium ?? "?"}</span>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
@@ -469,6 +572,34 @@ export default function Chatbot() {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const m: Message = {
+                    id: (Date.now() + 6).toString(),
+                    content: `Uploading image: ${f.name}`,
+                    isUser: true,
+                    timestamp: new Date(),
+                  };
+                  setMessages((p) => [...p, m]);
+                  analyzeImage(f);
+                  e.currentTarget.value = "";
+                }}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <ImageIcon className="mr-2 h-4 w-4" />
+                {uploading ? "Analyzing..." : "Analyze Image"}
+              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
@@ -536,8 +667,13 @@ export default function Chatbot() {
           <div className="p-4 border-t">
             <div className="flex items-center justify-between mb-2 text-xs text-muted-foreground">
               <span>
-                Detected language: {detecting ? "Detecting..." : `${langName(detectedLang)}${detectedLang ? ` (${detectedLang})` : ""}`}
-                {detectConf != null ? ` • ${(detectConf * 100).toFixed(0)}%` : ""}
+                Detected language:{" "}
+                {detecting
+                  ? "Detecting..."
+                  : `${langName(detectedLang)}${detectedLang ? ` (${detectedLang})` : ""}`}
+                {detectConf != null
+                  ? ` • ${(detectConf * 100).toFixed(0)}%`
+                  : ""}
               </span>
             </div>
             <div className="flex gap-2">

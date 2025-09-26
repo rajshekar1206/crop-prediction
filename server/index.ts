@@ -7,6 +7,7 @@ import { handleDetectLang } from "./routes/detect-lang";
 import { handleTranslate } from "./routes/translate";
 import { handleTTS } from "./routes/tts";
 import { getSoil, getWeather, getInsights } from "./routes/agri";
+import { uploadImage, analyzeImage } from "./routes/analyze-image";
 
 export function createServer() {
   const app = express();
@@ -27,6 +28,9 @@ export function createServer() {
   app.post("/api/chat", handleChat);
   app.post("/api/detect-lang", handleDetectLang);
   app.post("/api/translate", handleTranslate);
+
+  // Image analysis (multipart/form-data)
+  app.post("/api/analyze-image", uploadImage, analyzeImage);
 
   // TTS proxy (GET or POST)
   app.get("/api/tts", handleTTS);

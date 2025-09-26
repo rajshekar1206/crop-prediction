@@ -45,7 +45,9 @@ export const getSoil: RequestHandler = async (req, res) => {
     const upstream = await fetch(url.toString());
     if (!upstream.ok) {
       const detail = await upstream.text().catch(() => "");
-      res.status(502).json({ error: "SoilGrids error", status: upstream.status, detail });
+      res
+        .status(502)
+        .json({ error: "SoilGrids error", status: upstream.status, detail });
       return;
     }
     const data: any = await upstream.json();
@@ -103,7 +105,9 @@ export const getWeather: RequestHandler = async (req, res) => {
     const upstream = await fetch(url.toString());
     if (!upstream.ok) {
       const detail = await upstream.text().catch(() => "");
-      res.status(502).json({ error: "Weather error", status: upstream.status, detail });
+      res
+        .status(502)
+        .json({ error: "Weather error", status: upstream.status, detail });
       return;
     }
     const data: any = await upstream.json();
@@ -113,7 +117,6 @@ export const getWeather: RequestHandler = async (req, res) => {
     res.status(500).json({ error: "Failed to fetch weather" });
   }
 };
-
 
 export const getInsights: RequestHandler = async (req, res) => {
   try {
@@ -125,8 +128,12 @@ export const getInsights: RequestHandler = async (req, res) => {
     }
 
     const [soilRes, weatherRes] = await Promise.all([
-      fetch(`${req.protocol}://${req.get("host")}/api/agri/soil?lat=${lat}&lon=${lon}`),
-      fetch(`${req.protocol}://${req.get("host")}/api/agri/weather?lat=${lat}&lon=${lon}`),
+      fetch(
+        `${req.protocol}://${req.get("host")}/api/agri/soil?lat=${lat}&lon=${lon}`,
+      ),
+      fetch(
+        `${req.protocol}://${req.get("host")}/api/agri/weather?lat=${lat}&lon=${lon}`,
+      ),
     ]);
 
     const soil = soilRes.ok ? await soilRes.json() : null;

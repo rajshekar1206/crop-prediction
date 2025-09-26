@@ -102,9 +102,23 @@ export default function Settings() {
     return () =>
       w.speechSynthesis?.removeEventListener?.("voiceschanged", load);
   }, []);
+
+  const voiceOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const list: SpeechSynthesisVoice[] = [];
+    for (const v of voices) {
+      const key = `${v.voiceURI}__${v.name}__${v.lang}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        list.push(v);
+      }
+    }
+    return list;
+  }, [voices]);
+
   const selectedVoice = useMemo(
-    () => voices.find((v) => v.voiceURI === voiceURI) || null,
-    [voices, voiceURI],
+    () => voiceOptions.find((v) => v.voiceURI === voiceURI) || null,
+    [voiceOptions, voiceURI],
   );
 
   const testSpeak = () => {
@@ -313,13 +327,13 @@ export default function Settings() {
                         <SelectValue placeholder="Select a voice" />
                       </SelectTrigger>
                       <SelectContent>
-                        {voices.length === 0 ? (
+                        {voiceOptions.length === 0 ? (
                           <SelectItem value="system-default" disabled>
                             System default
                           </SelectItem>
                         ) : (
-                          voices.map((v) => (
-                            <SelectItem key={v.voiceURI} value={v.voiceURI}>
+                          voiceOptions.map((v, i) => (
+                            <SelectItem key={`${v.voiceURI}-${i}`} value={v.voiceURI}>
                               {v.name} {v.lang ? `(${v.lang})` : ""}
                             </SelectItem>
                           ))
@@ -353,7 +367,6 @@ export default function Settings() {
               </div>
             </CardContent>
           </Card>
-
 
           <Card>
             <CardHeader>

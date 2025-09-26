@@ -40,13 +40,11 @@ export const handleTTS: RequestHandler = async (req, res) => {
 
     if (!upstream.ok) {
       const txt = await upstream.text().catch(() => "");
-      res
-        .status(502)
-        .json({
-          error: "Upstream TTS failed",
-          status: upstream.status,
-          detail: txt,
-        });
+      res.status(502).json({
+        error: "Upstream TTS failed",
+        status: upstream.status,
+        detail: txt,
+      });
       return;
     }
 
